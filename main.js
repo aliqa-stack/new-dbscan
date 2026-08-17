@@ -12,15 +12,25 @@ let noise =[];
 let Neighbors = [];
 let closest=[];
 const treshold = 50;
-let minPts = 4;
+const minPts = 4;
+const eps = 5;
 const Distance = 100
 const s = 40;
 let kotak;
 
+function collision(n1, n2){
+    return(
+        n1.x < n2.x + n2.width &&
+        n1.y < n2.y + n2.height &&
+        n2.x < n1.x + n1.width &&
+        n2.y < n1.y + n1.height
+    )
+}
+
 function checkN(n1, n2){
 
     const Dx = Math.max(0, n2.x - (n1.x + n1.width), n1.x - (n2.x + n2.width));
-    const Dy = Math.max(0, n2.x - (n1.x + n1.height), n1.x - (n2.x + n2.height))
+    const Dy = Math.max(0, n2.y - (n1.y + n1.height), n1.y - (n2.y + n2.height))
     return Math.sqrt(Dy * Dy + Dx * Dx)
 }
 
@@ -46,8 +56,8 @@ function drawRand(count){
     for(let i = 0; i < count; i++){
         const height = random(0, canvas.height)
         const width = random(0, canvas.width)
-        const x = random(0, canvas.height - height)
-        const Y = random(0, canvas.width - width)
+        const x = random(0, canvas.width - width)
+        const Y = random(0, canvas.height - height)
         kotak = new Rect(x, Y, s, s);
         kotak.draw()
         Neighbors.push(kotak);
@@ -69,26 +79,49 @@ function getClosen(){
             }
 }
 
+function searchClose(n){
+    let isRect =[]
+    for(let p of Neighbors){
+        if(checkN(n, p) <= eps){
+            isRect.push(p)
+
+        }
+    }
+    return isRect;
+}
+
 function Getn(){
     for(let p of Neighbors){
         p.cluster = null;
         p.isCore = false;
      }
-     let tetangga = getClosen();
-     for(let i of tetangga){
-        if(i.cluster !== null) continue;
+     let clusterID = 1;
+     for(let i of Neighbors ){
+         if(i.cluster !== null) continue;
+         let tetangga = searchClose(i);
 
-        if(i.length < minPts){
+        if(tetangga.length < minPts){
             i.cluster = null;
         }else {
+            i.cluster = clusterID
             i.isCore = true;
+        }
+        const seed = [...Neighbors]
+        for(let p of seed){
+            const current = seed;
+            if(tetangga[current] === -1){
+                tetangga[current] = clusterID;
+            }
+            
+            if(tetangga[current] !== null) continue;
+            clusterID++;
         }
      }
 
 }
 
 window.addEventListener("keydown", (event)=>{
-    if(event.code === "space" || event.key === " "){
+    if(event.code === "Space" || event.key === " "){
         event.preventDefault();
          //check the condition 
         const chekP = pindah ? getClosen() : false;
@@ -97,5 +130,3 @@ window.addEventListener("keydown", (event)=>{
 
     }
  })
-
-      
