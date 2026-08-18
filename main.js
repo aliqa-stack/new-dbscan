@@ -65,68 +65,82 @@ function drawRand(count){
     }
     return kotak;
 }
-
 function getClosen(){
     const newRect = drawRand(1);
-            for(let i = 0; i < Neighbors.length; i++){
+    for(let i = 0; i < Neighbors.length; i++){
                 const result = closeN(newRect, Neighbors[i], treshold)
                 console.log(result)
                 if(result === "close enough"){
-                    closest.push(result);
                 }else{
-                    noise.push(result)
                 }
             }
-}
-
-function searchClose(n){
-    let isRect =[]
-    for(let p of Neighbors){
-        if(checkN(n, p) <= eps){
-            isRect.push(p)
-
         }
-    }
-    return isRect;
-}
-
-function Getn(){
-    for(let p of Neighbors){
-        p.cluster = null;
-        p.isCore = false;
-     }
-     let clusterID = 1;
-     for(let i of Neighbors ){
-         if(i.cluster !== null) continue;
-         let tetangga = searchClose(i);
-
-        if(tetangga.length < minPts){
-            i.cluster = null;
-        }else {
-            i.cluster = clusterID
-            i.isCore = true;
-        }
-        const seed = [...Neighbors]
-        for(let p of seed){
-            const current = seed;
-            if(tetangga[current] === -1){
-                tetangga[current] = clusterID;
+        
+ function searchClose(n){
+            let isRect =[]
+            for(let p of Neighbors){
+                if(checkN(n, p) <= eps){
+                    isRect.push(p)
+                    
+                }
             }
-            
-            if(tetangga[current] !== null) continue;
-            clusterID++;
+            return isRect;
+}
+        
+function Getn(){
+            for(let p of Neighbors){
+                p.cluster = null;
+                p.isCore = false;
+            }
+            let clusterID = 1;
+            for(let i of Neighbors ){
+                if(i.cluster !== null) continue;
+                let tetangga = searchClose(i);
+                
+                if(tetangga.length < minPts){
+                    noise.push(i)
+                    i.cluster = null;
+                }else {
+                closest.push(i);
+                i.cluster = clusterID
+                i.isCore = true;
+            console.log(" memenuhi pts")
         }
-     }
+        const seed = [...tetangga]
+        for(let p = 0; p < seed.length; p++){
+            const current = seed[p];
+               current.cluster = clusterID;
+    
+            
+            if(current.cluster !== null) continue;
 
+            const currentNe = searchClose(current)
+            if(currentNe.length >= minPts){
+                seed.push(...currentNe);
+                current.isCore = true;
+            }
+        }
+        clusterID++;
+        
+    }
+
+    
+    
 }
 
 window.addEventListener("keydown", (event)=>{
     if(event.code === "Space" || event.key === " "){
         event.preventDefault();
-         //check the condition 
+        //check the condition 
         const chekP = pindah ? getClosen() : false;
+        Getn()
+        ctx.clearRect(0,0,canvas.width, canvas.height)
+        for(let p of Neighbors){
+            p.draw();
+        }
         pindah = true;
-        console.log(noise)
-
+        // console.log(noise)
+        console.log(Neighbors)
+        
     }
  })
