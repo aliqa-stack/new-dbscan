@@ -18,6 +18,7 @@ const Distance = 100
 const s = 40;
 let kotak;
 
+//unused function
 function collision(n1, n2){
     return(
         n1.x < n2.x + n2.width &&
@@ -52,6 +53,27 @@ function random(min, max){
 return Math.floor(Math.random() * (max - min) + min) ;
 }
 
+//function searchClose(n1, n2){
+    //const check = closeN(n1,n2, treshold);
+    //if(check === "to far away"){
+        //for(let n of Neighbors){
+            
+        //}
+    //}
+
+//}
+
+let tele = false;
+const test = new Rect(50,50,50,50);
+const test2 = new Rect(600,500,50,50);
+let check = test.x;
+
+  
+
+
+test.draw();
+test2.draw();
+
 function drawRand(count){
     for(let i = 0; i < count; i++){
         const height = random(0, canvas.height)
@@ -65,6 +87,8 @@ function drawRand(count){
     }
     return kotak;
 }
+
+//used but not not the main part
 function getClosen(){
     const newRect = drawRand(1);
     for(let i = 0; i < Neighbors.length; i++){
@@ -94,36 +118,38 @@ function Getn(){
             }
             let clusterID = 1;
             for(let i of Neighbors ){
-                if(i.cluster !== null) continue;
                 let tetangga = searchClose(i);
+                if(i.cluster !== null) continue;
                 
                 if(tetangga.length < minPts){
                     noise.push(i)
                     i.cluster = null;
                 }else {
-                closest.push(i);
-                i.cluster = clusterID
-                i.isCore = true;
-            console.log(" memenuhi pts")
-        }
-        const seed = [...tetangga]
-        for(let p = 0; p < seed.length; p++){
-            const current = seed[p];
-               current.cluster = clusterID;
-    
-            
-            if(current.cluster !== null) continue;
+                    closest.push(i);
+                    i.cluster = clusterID
+                    i.isCore = true;
+                    console.log(" memenuhi pts")
+                    
+                    const seed = [...tetangga]
+                    for(let p = 0; p < seed.length; p++){
+                        const current = seed[p];
+                        
+                        if(current.cluster !== null) continue;
+                        current.cluster = clusterID;
 
-            const currentNe = searchClose(current)
-            if(currentNe.length >= minPts){
-                seed.push(...currentNe);
-                current.isCore = true;
-            }
-        }
-        clusterID++;
-        
+                        const currentNe = searchClose(current)
+                        if(currentNe.length >= minPts){
+                            seed.push(...currentNe);
+                        }
+                    }
+                    clusterID++;
+                }
     }
 
+    ctx.clearRect(0,0,canvas.width, canvas.height)
+    for(let p of Neighbors){
+        p.draw();
+    }
     
     
 }
@@ -134,13 +160,22 @@ window.addEventListener("keydown", (event)=>{
         //check the condition 
         const chekP = pindah ? getClosen() : false;
         Getn()
-        ctx.clearRect(0,0,canvas.width, canvas.height)
-        for(let p of Neighbors){
-            p.draw();
+       pindah = true;
+       // console.log(noise)
+       console.log(Neighbors)
+       
+    }
+    if(event.code === "KeyW"){
+        console.log("presed W")
+    if (tele){
+        if(check === 50){
+            check = test2.x;
+
         }
-        pindah = true;
-        // console.log(noise)
-        console.log(Neighbors)
-        
+    }
+        tele = true;
+
     }
  })
+
+ check = test2.x;
